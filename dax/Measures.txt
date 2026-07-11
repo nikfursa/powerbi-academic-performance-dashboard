@@ -1,0 +1,105 @@
+All Type Grades = CALCULATE
+(
+    [Total Grades],
+    REMOVEFILTERS(grades[grade_type]))
+
+
+Average Grade = CALCULATE
+(
+    DIVIDE(
+        SUM(grades[grade_value]),DISTINCTCOUNT(grades[grade_id])),
+    REMOVEFILTERS(grades[grade_type])
+)
+
+Average Grade MoM% = 
+VAR __PREV_MONTH = CALCULATE([Average Grade], DATEADD('Calendar'[Date], -1, MONTH))
+RETURN
+	DIVIDE([Average Grade] - __PREV_MONTH, __PREV_MONTH)
+
+Average Grade YTD = 
+TOTALYTD([Average Grade], 'Calendar'[Date])
+
+Exam Average Grade = CALCULATE(
+     DIVIDE(
+        SUM(grades[grade_value]),DISTINCTCOUNT(grades[grade_id])),
+    REMOVEFILTERS(grades[grade_type]),
+    grades[grade_type] = "Exam"
+)
+
+Global Grades Count = CALCULATE
+(
+    [Total Grades],
+    ALL(grades),
+    ALL(periods),
+    ALL(subjects))
+
+Homework Average Grade = CALCULATE(
+     DIVIDE(
+        SUM(grades[grade_value]),DISTINCTCOUNT(grades[grade_id])),
+    REMOVEFILTERS(grades[grade_type]),
+    grades[grade_type] = "Homework"
+)
+
+MoM_AG% = 
+        VAR Previous_Grade = CALCULATE
+        (
+        AVERAGE(grades[grade_value]),
+        PREVIOUSMONTH('Calendar'[Date])
+        )
+        RETURN
+
+    (DIVIDE(AVERAGE(grades[grade_value])- Previous_Grade,Previous_Grade))
+    
+
+Neg Grades Count = CALCULATE
+(
+    COUNT(grades[grade_value]),
+    grades[grade_value]<6
+)
+
+Neg Grades Prop = CALCULATE
+(
+    VAR Neg_Grades_Count = CALCULATE
+    (
+    COUNT(grades[grade_value]),
+    grades[grade_value]<6
+    )
+    RETURN
+
+Neg_Grades_Count/ COUNT(grades[grade_value])
+)
+
+Previous Grade = CALCULATE
+(
+    AVERAGE(grades[grade_value]),
+    PREVIOUSMONTH('Calendar'[Date])
+)
+
+Project Average Grade = CALCULATE(
+     DIVIDE(
+        SUM(grades[grade_value]),DISTINCTCOUNT(grades[grade_id])),
+    REMOVEFILTERS(grades[grade_type]),
+    grades[grade_type] = "Project"
+)
+
+Quiz Average Grade = CALCULATE(
+     DIVIDE(
+        SUM(grades[grade_value]),DISTINCTCOUNT(grades[grade_id])),
+    REMOVEFILTERS(grades[grade_type]),
+    grades[grade_type] = "Quiz"
+)
+
+Test Average Grade = CALCULATE(
+     DIVIDE(
+        SUM(grades[grade_value]),DISTINCTCOUNT(grades[grade_id])),
+    REMOVEFILTERS(grades[grade_type]),
+    grades[grade_type] = "Test"
+)
+
+Total Grades = COUNT(grades[grade_value])
+
+YTD_Manual = 
+    TOTALYTD(
+        [Average Grade],
+        calendar[Date]
+    )
